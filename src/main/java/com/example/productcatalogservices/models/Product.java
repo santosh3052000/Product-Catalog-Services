@@ -11,4 +11,5 @@ public class Product extends BaseModel{
     private  Double price;
     private  String imgUrl;
     private Category category;
+    private Boolean isPrimeSaleSpecific;
 }
