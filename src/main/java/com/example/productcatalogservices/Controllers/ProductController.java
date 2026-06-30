@@ -1,6 +1,13 @@
 package com.example.productcatalogservices.Controllers;
 
+
 import com.example.productcatalogservices.dtos.ProductDto;
+import com.example.productcatalogservices.models.Category;
+import com.example.productcatalogservices.models.Product;
+import com.example.productcatalogservices.services.IProductServices;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -9,6 +16,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/products")
 public class ProductController {
+
+    @Autowired
+    private IProductServices productServices;
+
     @GetMapping
     public List<ProductDto> getAllProducts(){
         ProductDto productDto = new ProductDto();
@@ -20,15 +31,46 @@ public class ProductController {
     }
 
     @GetMapping("/{id}/{name}")
-    public ProductDto getProductById(@PathVariable Long id,@PathVariable String name){
+    public ProductDto getProductByIdName(@PathVariable Long id,@PathVariable String name){
         ProductDto productDto = new ProductDto();
         productDto.setId(id);
         productDto.setName(name);
         return productDto;
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductDto> getProductById(@PathVariable Long id){
+        if(id <= 0){
+            return new ResponseEntity<>(null,HttpStatus.BAD_REQUEST);
+        }
+        Product product = productServices.getProductById(id);
+        if(product == null){
+            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        }
+        ProductDto productDto = from(product);
+        return new ResponseEntity<>(productDto,HttpStatus.OK);
+    }
+
     @PostMapping
     public ProductDto createProduct(@RequestBody ProductDto productDto){
+        return productDto;
+    }
+
+    private ProductDto from(Product product) {
+        ProductDto productDto = new ProductDto();
+        productDto.setName(product.getName());
+        productDto.setId(product.getId());
+        productDto.setDescription(product.getDescription());
+        productDto.setPrice(product.getPrice());
+        productDto.setImgUrl(product.getImgUrl());
+        if(product.getCategory() != null) {
+            Category categoryDto = new Category();
+            categoryDto.setDescription(product.getCategory().getDescription());
+            categoryDto.setName(product.getCategory().getName());
+            categoryDto.setId(product.getCategory().getId());
+            productDto.setCategory(categoryDto);
+        }
+
         return productDto;
     }
 }
