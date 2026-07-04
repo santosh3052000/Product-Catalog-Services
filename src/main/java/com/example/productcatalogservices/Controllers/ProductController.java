@@ -51,6 +51,21 @@ public class ProductController {
         return new ResponseEntity<>(productDto,HttpStatus.OK);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductDto> replaceProduct(@PathVariable Long id,
+                                     @RequestBody ProductDto productDto){
+        if(id<=0){
+            return new ResponseEntity<>(null,HttpStatus.BAD_REQUEST);
+        }
+        Product inputProduct = from(productDto);
+        Product outputProduct = productServices.replaceProduct(id,inputProduct);
+        if(outputProduct == null){
+            return  new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        ProductDto response = from(outputProduct);
+        return new ResponseEntity<>(response,HttpStatus.OK);
+    }
+
     @PostMapping
     public ProductDto createProduct(@RequestBody ProductDto productDto){
         return productDto;
@@ -72,5 +87,21 @@ public class ProductController {
         }
 
         return productDto;
+    }
+
+    private Product from(ProductDto productDto) {
+        Product product = new Product();
+        product.setId(productDto.getId());
+        product.setName(productDto.getName());
+        product.setPrice(productDto.getPrice());
+        product.setImgUrl(productDto.getImgUrl());
+        product.setDescription(productDto.getDescription());
+        if(productDto.getCategory() != null) {
+            Category category = new Category();
+            category.setName(productDto.getCategory().getName());
+            category.setId(productDto.getCategory().getId());
+            product.setCategory(category);
+        }
+        return product;
     }
 }
